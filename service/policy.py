@@ -22,6 +22,9 @@ def _integer(value, field, lower, upper):
     return value
 
 
+integer = _integer
+
+
 def _date(value):
     if not isinstance(value, str) or re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value) is None:
         raise ValueError("license date must be YYYY-MM-DD")
@@ -44,17 +47,16 @@ def _scalar(value):
     return number
 
 
-def _ranges(source):
-    if not isinstance(source, list) or not 1 <= len(source) <= 64:
-        raise ValueError("coverage must contain one to sixty-four ranges")
-    spans = []
-    for pair in source:
-        if not isinstance(pair, list) or len(pair) != 2:
-            raise ValueError("coverage range requires two Unicode scalars")
-        start, end = map(_scalar, pair)
-        if end < start or start < 0xD800 and end > 0xDFFF:
-            raise ValueError("reversed or surrogate-crossing range")
-        spans.append((start, end))
+def _scalar_pair(pair):
+    if not isinstance(pair, (list, tuple)) or len(pair) != 2:
+        raise ValueError("coverage range requires two Unicode scalars")
+    start, end = map(_scalar, pair)
+    if end < start or start <= 0xDFFF and end >= 0xD800:
+        raise ValueError("reversed or surrogate-crossing range")
+    return start, end
+
+
+def merge_ranges(spans):
     merged = []
     for start, end in sorted(spans):
         if merged and start <= merged[-1][1] + 1:
@@ -62,6 +64,37 @@ def _ranges(source):
         else:
             merged.append([start, end])
     return merged
+
+
+def withdraw(ranges, points):
+    """Remove single codepoints from a normalized coverage table."""
+    removed = set(points)
+    result = []
+    for start, end in ranges:
+        cursor = start
+        while cursor <= end:
+            if cursor in removed:
+                cursor += 1
+                continue
+            run_end = cursor
+            while run_end + 1 <= end and run_end + 1 not in removed:
+                run_end += 1
+            result.append([cursor, run_end])
+            cursor = run_end + 1
+    return result
+
+
+parse_scalar = _scalar
+
+
+def point_code(number):
+    return f"U+{number:04X}"
+
+
+def _ranges(source):
+    if not isinstance(source, list) or not 1 <= len(source) <= 64:
+        raise ValueError("coverage must contain one to sixty-four ranges")
+    return merge_ranges([_scalar_pair(pair) for pair in source])
 
 
 def validate(row):
@@ -99,7 +132,7 @@ def query(body):
             "preferred_families": _keys(body.get("preferred_families", []), "preferred_families", 0)}
 
 
-def _eligible(row, request):
+def eligible(row, request):
     return (request["use"] in row["uses"]
             and (request["market"] in row["markets"] or "world" in row["markets"])
             and row["valid_from"] <= request["as_of"] <= row["valid_to"]
@@ -120,7 +153,7 @@ def _mask(ranges, points):
 def _candidates(rows, request):
     preferred = set(request["preferred_families"])
     for row in sorted(rows, key=lambda item: item["id"]):
-        if not _eligible(row, request) or row["fee_cents"] > request["budget_cents"]:
+        if not eligible(row, request) or row["fee_cents"] > request["budget_cents"]:
             continue
         covered = _mask(row["ranges"], request["points"])
         if covered:

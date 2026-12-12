@@ -1,13 +1,15 @@
 """Transaction entry points for the online business service."""
 from ..codec import payload_hash
 from ..errors import ServiceError
-from . import decisions, gates, intake, observations, releases
+from . import batches, corrections, decisions, gates, intake, observations, releases
 
 PRIMARY = "compose-font-fallback"
+BATCH = "compose-batch"
+ORDER = "issue-pack-order"
 
 
 def configure(db):
-    for module in (releases, intake, gates, decisions, observations):
+    for module in (releases, intake, gates, decisions, observations, corrections, batches):
         module.configure(db)
     db.execute("""
         CREATE TABLE IF NOT EXISTS seed_history (
@@ -35,6 +37,8 @@ def reconcile(db, body):
 
 
 def decide(db, body):
+    if "labels" in body:
+        return batches.trial(db, body)
     save = body.get("save_receipt", False)
     if type(save) is not bool:
         raise ValueError("save_receipt must be a boolean")
@@ -44,6 +48,16 @@ def decide(db, body):
     if save:
         result["receipt"] = decisions.issue(db, decision)
     return result
+
+
+def issue_pack_order(db, body):
+    return batches.issue(db, body)
+
+
+def coverage(db, body):
+    if "batch" in body:
+        return batches.batch_coverage(db, body)
+    return observations.coverage(db, body)
 
 
 def seed(db, body):
@@ -69,10 +83,11 @@ def seed(db, body):
 
 def status(db, body):
     return {"release": releases.metadata(db, releases.current(db)), "gate_epoch": gates.epoch(db),
-            "policy_hash": decisions.POLICY_HASH}
+            "correction_epoch": corrections.epoch(db), "policy_hash": decisions.POLICY_HASH}
 
 
-REPLAY_ACTIONS = frozenset({"stage-rows", "publish", "rollback", "exclude", "restore", "reconcile-exclusions"})
+REPLAY_ACTIONS = frozenset({"stage-rows", "publish", "rollback", "exclude", "restore",
+                            "reconcile-exclusions", "correct-glyph"})
 ACTIONS = {
     "stage-rows": stage,
     "inspect-draft": intake.inspect,
@@ -84,10 +99,16 @@ ACTIONS = {
     "reconcile-exclusions": reconcile,
     "exclusion-history": gates.changes,
     "explain-exclusion": gates.explain,
+    "correct-glyph": corrections.withdraw,
+    "correction-history": corrections.history,
     PRIMARY: decide,
+    BATCH: batches.trial,
+    ORDER: issue_pack_order,
+    "pick-up-packs": batches.pickup,
+    "reissue-pack-order": batches.reorder,
     "review-receipt": decisions.review,
     "recent-receipts": decisions.recent,
-    "coverage": observations.coverage,
+    "coverage": coverage,
     "compare-coverage": observations.compare,
     "trace-lookups": observations.trace,
     "status": status,

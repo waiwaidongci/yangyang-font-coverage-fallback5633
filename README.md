@@ -43,11 +43,14 @@ service/                    Python 服务包与运行入口
   application.py            SQLite 事务编排、回执去重与动作审计
   storage.py                SQLite WAL、建表事务与连接管理
   policy.py                 字体授权与回退组合召回的领域校验和决策算法
+  packing.py                整批展签的字形分包与展柜取舍
   domain/                   持久化业务模块
     intake.py               记录入库、草稿及拒绝隔离
     releases.py             内容发布、撤销和单调回滚
     gates.py                即时排除、解除及事件游标
     decisions.py            查询决定与代际约束回执
+    corrections.py          逐字面逐码位的供应商更正
+    batches.py              整批试排、配包单、领包与换单
     observations.py         可用性统计、查询跟踪和跨代际核对
     workflow.py             业务动作编排与接口注册
   maintenance.py            运维子命令与在线快照

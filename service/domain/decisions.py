@@ -7,7 +7,7 @@ import uuid
 from .. import policy
 from ..codec import payload_hash
 from ..errors import ServiceError
-from . import Availability, gates, releases
+from . import Availability, corrections, gates, releases
 from .intake import identifier, revision
 
 
@@ -24,6 +24,7 @@ class Decision:
     visible_size: int
     terms_hash: str
     result: dict
+    correction_epoch: int = 0
 
     @property
     def result_hash(self):
@@ -31,7 +32,9 @@ class Decision:
 
     def response(self):
         return {"generation": self.generation, "gate_epoch": self.gate_epoch,
-                "policy_hash": POLICY_HASH, "release_manifest": self.release_manifest, "availability": self.available, "decision": self.result}
+                "correction_epoch": self.correction_epoch,
+                "policy_hash": POLICY_HASH, "release_manifest": self.release_manifest,
+                "availability": self.available, "decision": self.result}
 
 
 def configure(db):
@@ -41,12 +44,17 @@ def configure(db):
             generation INTEGER NOT NULL REFERENCES releases(generation),
             gate_epoch INTEGER NOT NULL,
             policy_hash TEXT NOT NULL,
+            correction_epoch INTEGER NOT NULL DEFAULT 0,
             terms_hash TEXT NOT NULL,
             result_hash TEXT NOT NULL,
             used_count INTEGER NOT NULL,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         )
     """)
+    columns = {row["name"] for row in db.execute("PRAGMA table_info(decision_receipts)")}
+    if "correction_epoch" not in columns:
+        db.execute("ALTER TABLE decision_receipts "
+                   "ADD COLUMN correction_epoch INTEGER NOT NULL DEFAULT 0")
     db.execute("CREATE INDEX IF NOT EXISTS decision_version ON decision_receipts(generation,gate_epoch)")
 
 
@@ -65,7 +73,8 @@ def evaluate(db, body):
     all_rows = releases.rows_for(db, current)
     active = overlay.select(all_rows)
     query_terms = policy.query(terms)
-    documents = [releases.payload(row) for row in active.values()]
+    withdrawn = corrections.revoked(db)
+    documents = corrections.apply([releases.payload(row) for row in active.values()], withdrawn)
     result = policy.decide(documents, query_terms)
     if not isinstance(result, dict) or not isinstance(result.get("used"), list):
         raise RuntimeError("Policy failed to emit an object with a list of consulted rows")
@@ -84,15 +93,16 @@ def evaluate(db, body):
         outcome = Availability.NO_MATCH
     release = releases.metadata(db, current)
     return Decision(current, overlay.epoch, release["manifest"], outcome, len(all_rows),
-                    len(active), payload_hash(terms), result)
+                    len(active), payload_hash(terms), result, corrections.epoch(db))
 
 
 def issue(db, decision):
     receipt = uuid.uuid4().hex
-    db.execute("INSERT INTO decision_receipts(receipt,generation,gate_epoch,policy_hash,terms_hash,result_hash,used_count) "
-               "VALUES (?,?,?,?,?,?,?)",
-               (receipt, decision.generation, decision.gate_epoch, POLICY_HASH, decision.terms_hash,
-                decision.result_hash, len(decision.result["used"])))
+    db.execute("INSERT INTO decision_receipts(receipt,generation,gate_epoch,policy_hash,"
+               "correction_epoch,terms_hash,result_hash,used_count) VALUES (?,?,?,?,?,?,?,?)",
+               (receipt, decision.generation, decision.gate_epoch, POLICY_HASH,
+                decision.correction_epoch, decision.terms_hash, decision.result_hash,
+                len(decision.result["used"])))
     return receipt
 
 
@@ -104,7 +114,7 @@ def lookup_receipt(db, body):
     return row
 
 
-def reasons_for(row, generation, gate_epoch):
+def reasons_for(row, generation, gate_epoch, correction_epoch=None):
     reasons = []
     if row["generation"] != generation:
         reasons.append("release_changed")
@@ -112,6 +122,8 @@ def reasons_for(row, generation, gate_epoch):
         reasons.append("exclusions_changed")
     if row["policy_hash"] != POLICY_HASH:
         reasons.append("policy_changed")
+    if correction_epoch is not None and row["correction_epoch"] != correction_epoch:
+        reasons.append("corrections_changed")
     return reasons
 
 
@@ -119,7 +131,7 @@ def review(db, body):
     row = lookup_receipt(db, body)
     generation = releases.current(db)
     gate_epoch = gates.epoch(db)
-    changes = reasons_for(row, generation, gate_epoch)
+    changes = reasons_for(row, generation, gate_epoch, corrections.epoch(db))
     status = {"receipt": row["receipt"], "valid": not changes, "reasons": changes,
               "generation": row["generation"], "gate_epoch": row["gate_epoch"],
               "current_generation": generation, "current_gate_epoch": gate_epoch,
@@ -152,7 +164,7 @@ def recent(db, body):
     gate_epoch = gates.epoch(db)
     results = []
     for row in rows:
-        reasons = reasons_for(row, current, gate_epoch)
+        reasons = reasons_for(row, current, gate_epoch, corrections.epoch(db))
         results.append({"sequence": row["rowid"], "receipt": row["receipt"], "used_count": row["used_count"],
                         "generation": row["generation"], "gate_epoch": row["gate_epoch"], "reasons": reasons})
     before = results[-1]["sequence"] if len(results) == limit else None

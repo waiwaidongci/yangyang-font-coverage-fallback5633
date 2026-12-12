@@ -339,3 +339,85 @@ Content-Type: application/json
   "generation": 3,
   "window": 20
 }
+
+###
+
+POST {{base}}/v1/actions/compose-batch
+Content-Type: application/json
+
+{
+  "batch": "hall-a",
+  "query": {
+    "use": "web",
+    "market": "cn",
+    "as_of": "2026-08-20",
+    "weight": 400,
+    "max_faces": 2,
+    "budget_cents": 3000,
+    "preferred_families": [
+      "north-sans"
+    ]
+  },
+  "labels": [
+    {"id": "ABC", "title": "ABC"},
+    {"id": "ADE", "title": "ADE"},
+    {"id": "BDF", "title": "BDF"},
+    {"id": "CEF", "title": "CEF"},
+    {"id": "ABE", "title": "ABE"},
+    {"id": "CDF", "title": "CDF"},
+    {"id": "A石", "title": "A石"},
+    {"id": "B石", "title": "B石"}
+  ]
+}
+
+###
+
+POST {{base}}/v1/actions/coverage
+Content-Type: application/json
+
+{
+  "batch": "hall-a"
+}
+
+###
+
+POST {{base}}/v1/actions/issue-pack-order
+Content-Type: application/json
+
+{
+  "batch": "hall-a",
+  "cabinet": {
+    "capacity": 8,
+    "visitor": 5
+  }
+}
+
+###
+
+POST {{base}}/v1/actions/pick-up-packs
+Content-Type: application/json
+
+{
+  "order": "ord-REPLACE-ME",
+  "label": "ABC"
+}
+
+###
+
+POST {{base}}/v1/actions/correct-glyph
+Content-Type: application/json
+
+{
+  "face": "north-sans-latin",
+  "point": "U+0045",
+  "reason": "供应商更正收回该码位"
+}
+
+###
+
+POST {{base}}/v1/actions/reissue-pack-order
+Content-Type: application/json
+
+{
+  "batch": "hall-a"
+}

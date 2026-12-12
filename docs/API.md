@@ -28,8 +28,21 @@ POST 使用 `application/json` 和固定 `Content-Length`，最大 256 KiB。成
 | `reconcile-exclusions` | `expected_epoch` 与不重复的 `items`，每项含 `id`、`excluded` 与 `reason` |
 | `exclusion-history` | `after_epoch` 和 `limit` |
 | `release-history` | `before_generation` 和 `limit` |
-| `coverage` | `window`、可选 `generation`、`before_sequence` |
+| `correct-glyph` | `face`、`point`（`U+XXXX`）、`reason`，收回该字面对该码位的使用权 |
+| `correction-history` | `after` 和 `limit` |
+| `compose-batch` | `batch`、`labels`（一至八项，每项 `id` 与 `title`）、`query` 共用试排条件 |
+| `coverage` | `batch` 读该批最近一次试排；否则 `window`、可选 `generation`、`before_sequence` |
+| `issue-pack-order` | `batch`、`cabinet.capacity`（全柜字形份数）、`cabinet.visitor`（单张取用份数上限） |
+| `pick-up-packs` | `order`、`label`，确认领包或回读已领记录 |
+| `reissue-pack-order` | `batch`，按当前报价与授权换单 |
 | `compare-coverage` | `baseline`、`candidate` 和 `window`，同查询、同排除代际配对 |
 | `trace-lookups` | 原始 `query` 与可选 `limit` |
+
+`compose-batch` 与 `compose-font-fallback` 同属试排入口：带 `labels` 时按批试排，否则按单张试排。
+整批试排的每个标题沿用逐张试排的授权、报价和逐字分配，预算按张算。`issue-pack-order` 的响应给出
+`packs`（含 `pack`、`face`、`glyphs`）、`claims`（签号到包号的映射）、`occupancy`（实际占用份数）、
+`max_fetch`（单张最多取用份数）与 `reason`（取舍理由）。排出不下的装法返回 409 `cabinet_full`，
+没有排得全的签返回 409 `no_complete_labels`。`pick-up-packs` 在包内有字已无权使用时返回 409
+`packs_unavailable`，换单后旧单返回 409 `order_superseded`。
 
 [HTTP 请求样例](../examples/actions.http)包含完整顺序。

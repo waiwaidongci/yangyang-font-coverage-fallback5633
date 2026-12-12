@@ -1,0 +1,72 @@
+{
+  "suspended": "north-sans-global",
+  "query": {
+    "use": "web",
+    "market": "cn",
+    "as_of": "2026-08-20",
+    "weight": 400,
+    "max_faces": 2,
+    "budget_cents": 3000,
+    "preferred_families": [
+      "north-sans"
+    ]
+  },
+  "labels": [
+    {
+      "id": "ABC",
+      "title": "ABC"
+    },
+    {
+      "id": "ADE",
+      "title": "ADE"
+    },
+    {
+      "id": "BDF",
+      "title": "BDF"
+    },
+    {
+      "id": "CEF",
+      "title": "CEF"
+    },
+    {
+      "id": "ABE",
+      "title": "ABE"
+    },
+    {
+      "id": "CDF",
+      "title": "CDF"
+    },
+    {
+      "id": "A石",
+      "title": "A石"
+    },
+    {
+      "id": "B石",
+      "title": "B石"
+    }
+  ],
+  "tight_budget_cents": 2100,
+  "cabinet": {
+    "capacity": 8,
+    "visitor": 5
+  },
+  "expected_trial": {
+    "total": 8,
+    "complete": 6,
+    "ready_rate": 0.75,
+    "missing": [
+      "A石",
+      "B石"
+    ]
+  },
+  "expected_tight": {
+    "total": 8,
+    "complete": 0,
+    "ready_rate": 0.0
+  },
+  "expected_order": {
+    "occupancy": 6,
+    "max_fetch": 5,
+    "used_slots": 3
+  }
+}
