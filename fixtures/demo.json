@@ -1,0 +1,439 @@
+[
+  {
+    "action": "stage-rows",
+    "data": {
+      "draft": "initial-source",
+      "base_generation": 0,
+      "rows": [
+        {
+          "id": "north-sans-global",
+          "family": "north-sans",
+          "weight_min": 300,
+          "weight_max": 700,
+          "valid_from": "2025-01-01",
+          "valid_to": "2027-02-01",
+          "uses": [
+            "web",
+            "print"
+          ],
+          "markets": [
+            "world"
+          ],
+          "embedding_allowed": true,
+          "fee_cents": 4500,
+          "coverage": [
+            [
+              "U+0041",
+              "U+005A"
+            ],
+            [
+              "U+00C9",
+              "U+00C9"
+            ],
+            [
+              "U+77F3",
+              "U+77F3"
+            ]
+          ]
+        },
+        {
+          "id": "north-sans-latin",
+          "family": "north-sans",
+          "weight_min": 300,
+          "weight_max": 700,
+          "valid_from": "2025-01-01",
+          "valid_to": "2027-02-01",
+          "uses": [
+            "web",
+            "print"
+          ],
+          "markets": [
+            "world"
+          ],
+          "embedding_allowed": true,
+          "fee_cents": 3000,
+          "coverage": [
+            [
+              "U+0041",
+              "U+005A"
+            ],
+            [
+              "U+00C9",
+              "U+00C9"
+            ]
+          ]
+        },
+        {
+          "id": "stone-kai-regional",
+          "family": "stone-kai",
+          "weight_min": 400,
+          "weight_max": 400,
+          "valid_from": "2025-03-01",
+          "valid_to": "2027-02-01",
+          "uses": [
+            "web",
+            "ebook"
+          ],
+          "markets": [
+            "cn"
+          ],
+          "embedding_allowed": true,
+          "fee_cents": 2100,
+          "coverage": [
+            [
+              "U+77F3",
+              "U+77F3"
+            ]
+          ]
+        },
+        {
+          "id": "reference-block-demo",
+          "family": "vendor-sample",
+          "weight_min": 100,
+          "weight_max": 900,
+          "valid_from": "2025-01-01",
+          "valid_to": "2028-02-01",
+          "uses": [
+            "web",
+            "print"
+          ],
+          "markets": [
+            "world"
+          ],
+          "embedding_allowed": false,
+          "fee_cents": 0,
+          "coverage": [
+            [
+              "U+0041",
+              "U+005A"
+            ],
+            [
+              "U+00C9",
+              "U+00C9"
+            ],
+            [
+              "U+77F3",
+              "U+77F3"
+            ]
+          ]
+        },
+        {
+          "id": "flawed-font-map",
+          "family": "north-sans",
+          "weight_min": 300,
+          "weight_max": 700,
+          "valid_from": "2025-01-01",
+          "valid_to": "2027-02-01",
+          "uses": [
+            "web"
+          ],
+          "markets": [
+            "world"
+          ],
+          "embedding_allowed": true,
+          "fee_cents": 1000,
+          "coverage": [
+            [
+              "U+D7FF",
+              "U+E001"
+            ]
+          ]
+        },
+        null
+      ]
+    },
+    "expect": {
+      "base_generation": 0
+    }
+  },
+  {
+    "action": "inspect-draft",
+    "data": {
+      "draft": "initial-source"
+    }
+  },
+  {
+    "action": "publish",
+    "data": {
+      "draft": "initial-source",
+      "expected_generation": 0
+    },
+    "expect": {
+      "generation": 1,
+      "item_count": 4
+    }
+  },
+  {
+    "action": "compose-font-fallback",
+    "data": {
+      "query": {
+        "text": "AÉ石",
+        "use": "web",
+        "market": "cn",
+        "as_of": "2026-08-20",
+        "weight": 400,
+        "max_faces": 2,
+        "budget_cents": 8000,
+        "preferred_families": [
+          "north-sans"
+        ]
+      },
+      "save_receipt": true
+    },
+    "expect": {
+      "generation": 1,
+      "gate_epoch": 0,
+      "decision": {
+        "license_plan": "complete",
+        "quoted_cents": 4500,
+        "chain": [
+          {
+            "face": "north-sans-global",
+            "family": "north-sans",
+            "effective_through": "2027-02-01",
+            "assigned": [
+              "U+0041",
+              "U+00C9",
+              "U+77F3"
+            ]
+          }
+        ],
+        "missing": [],
+        "used": [
+          "north-sans-global"
+        ]
+      }
+    }
+  },
+  {
+    "action": "exclude",
+    "data": {
+      "id": "north-sans-global",
+      "expected_epoch": 0,
+      "reason": "源记录核对期间暂停使用"
+    },
+    "expect": {
+      "epoch": 1,
+      "excluded": true
+    }
+  },
+  {
+    "action": "compose-font-fallback",
+    "data": {
+      "query": {
+        "text": "AÉ石",
+        "use": "web",
+        "market": "cn",
+        "as_of": "2026-08-20",
+        "weight": 400,
+        "max_faces": 2,
+        "budget_cents": 8000,
+        "preferred_families": [
+          "north-sans"
+        ]
+      }
+    },
+    "expect": {
+      "generation": 1,
+      "gate_epoch": 1,
+      "decision": {
+        "license_plan": "complete",
+        "quoted_cents": 5100,
+        "chain": [
+          {
+            "face": "north-sans-latin",
+            "family": "north-sans",
+            "effective_through": "2027-02-01",
+            "assigned": [
+              "U+0041",
+              "U+00C9"
+            ]
+          },
+          {
+            "face": "stone-kai-regional",
+            "family": "stone-kai",
+            "effective_through": "2027-02-01",
+            "assigned": [
+              "U+77F3"
+            ]
+          }
+        ],
+        "missing": [],
+        "used": [
+          "north-sans-latin",
+          "stone-kai-regional"
+        ]
+      }
+    }
+  },
+  {
+    "action": "compose-font-fallback",
+    "data": {
+      "query": {
+        "text": "AÉ石",
+        "use": "web",
+        "market": "cn",
+        "as_of": "2026-08-20",
+        "weight": 400,
+        "max_faces": 2,
+        "budget_cents": 8000,
+        "preferred_families": [
+          "north-sans"
+        ]
+      },
+      "expected_epoch": 0
+    },
+    "error": 409
+  },
+  {
+    "action": "stage-rows",
+    "data": {
+      "draft": "withdraw-item",
+      "base_generation": 1,
+      "rows": [
+        {
+          "id": "north-sans-global",
+          "op": "withdraw"
+        }
+      ]
+    },
+    "expect": {
+      "base_generation": 1
+    }
+  },
+  {
+    "action": "publish",
+    "data": {
+      "draft": "withdraw-item",
+      "expected_generation": 1
+    },
+    "expect": {
+      "generation": 2,
+      "item_count": 3
+    }
+  },
+  {
+    "action": "rollback",
+    "data": {
+      "expected_generation": 2,
+      "target_generation": 1
+    },
+    "expect": {
+      "generation": 3,
+      "source_generation": 1
+    }
+  },
+  {
+    "action": "compose-font-fallback",
+    "data": {
+      "query": {
+        "text": "AÉ石",
+        "use": "web",
+        "market": "cn",
+        "as_of": "2026-08-20",
+        "weight": 400,
+        "max_faces": 2,
+        "budget_cents": 8000,
+        "preferred_families": [
+          "north-sans"
+        ]
+      }
+    },
+    "expect": {
+      "generation": 3,
+      "gate_epoch": 1,
+      "decision": {
+        "license_plan": "complete",
+        "quoted_cents": 5100,
+        "chain": [
+          {
+            "face": "north-sans-latin",
+            "family": "north-sans",
+            "effective_through": "2027-02-01",
+            "assigned": [
+              "U+0041",
+              "U+00C9"
+            ]
+          },
+          {
+            "face": "stone-kai-regional",
+            "family": "stone-kai",
+            "effective_through": "2027-02-01",
+            "assigned": [
+              "U+77F3"
+            ]
+          }
+        ],
+        "missing": [],
+        "used": [
+          "north-sans-latin",
+          "stone-kai-regional"
+        ]
+      }
+    }
+  },
+  {
+    "action": "restore",
+    "data": {
+      "id": "north-sans-global",
+      "expected_epoch": 1,
+      "reason": "数据所有方复核确认可用"
+    },
+    "expect": {
+      "epoch": 2,
+      "excluded": false
+    }
+  },
+  {
+    "action": "compose-font-fallback",
+    "data": {
+      "query": {
+        "text": "AÉ石",
+        "use": "web",
+        "market": "cn",
+        "as_of": "2026-08-20",
+        "weight": 400,
+        "max_faces": 2,
+        "budget_cents": 8000,
+        "preferred_families": [
+          "north-sans"
+        ]
+      }
+    },
+    "expect": {
+      "generation": 3,
+      "gate_epoch": 2,
+      "decision": {
+        "license_plan": "complete",
+        "quoted_cents": 4500,
+        "chain": [
+          {
+            "face": "north-sans-global",
+            "family": "north-sans",
+            "effective_through": "2027-02-01",
+            "assigned": [
+              "U+0041",
+              "U+00C9",
+              "U+77F3"
+            ]
+          }
+        ],
+        "missing": [],
+        "used": [
+          "north-sans-global"
+        ]
+      }
+    }
+  },
+  {
+    "action": "coverage",
+    "data": {
+      "generation": 3,
+      "window": 20
+    },
+    "expect": {
+      "current_generation": 3,
+      "current_gate_epoch": 2
+    }
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "rows":[
+    {"id":"north-sans-global","family":"north-sans","weight_min":300,"weight_max":700,"valid_from":"2025-01-01","valid_to":"2027-02-01","uses":["web","print"],"markets":["world"],"embedding_allowed":true,"fee_cents":4500,"coverage":[["U+0041","U+005A"],["U+00C9","U+00C9"],["U+77F3","U+77F3"]]},
+    {"id":"north-sans-latin","family":"north-sans","weight_min":300,"weight_max":700,"valid_from":"2025-01-01","valid_to":"2027-02-01","uses":["web","print"],"markets":["world"],"embedding_allowed":true,"fee_cents":3000,"coverage":[["U+0041","U+005A"],["U+00C9","U+00C9"]]},
+    {"id":"stone-kai-regional","family":"stone-kai","weight_min":400,"weight_max":400,"valid_from":"2025-03-01","valid_to":"2027-02-01","uses":["web","ebook"],"markets":["cn"],"embedding_allowed":true,"fee_cents":2100,"coverage":[["U+77F3","U+77F3"]]},
+    {"id":"reference-block-demo","family":"vendor-sample","weight_min":100,"weight_max":900,"valid_from":"2025-01-01","valid_to":"2028-02-01","uses":["web","print"],"markets":["world"],"embedding_allowed":false,"fee_cents":0,"coverage":[["U+0041","U+005A"],["U+00C9","U+00C9"],["U+77F3","U+77F3"]]},
+    {"id":"flawed-font-map","family":"north-sans","weight_min":300,"weight_max":700,"valid_from":"2025-01-01","valid_to":"2027-02-01","uses":["web"],"markets":["world"],"embedding_allowed":true,"fee_cents":1000,"coverage":[["U+D7FF","U+E001"]]}
+  ],
+  "query":{"text":"AÉ石","use":"web","market":"cn","as_of":"2026-08-20","weight":400,"max_faces":2,"budget_cents":8000,"preferred_families":["north-sans"]},
+  "blocked":"north-sans-global",
+  "normal":{"license_plan":"complete","quoted_cents":4500,"missing":[],"used":["north-sans-global"]},
+  "degraded":{"license_plan":"complete","quoted_cents":5100,"missing":[],"used":["north-sans-latin","stone-kai-regional"]},
+  "recovered":{"license_plan":"complete","quoted_cents":4500,"missing":[],"used":["north-sans-global"]}
+}
